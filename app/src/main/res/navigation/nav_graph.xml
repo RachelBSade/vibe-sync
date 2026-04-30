@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/loginFragment">
+
+    <!-- Authentication & Entry -->
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.djconnect.ui.auth.LoginFragment"
+        android:label="Login"
+        tools:layout="@layout/fragment_login">
+        <action
+            android:id="@+id/action_loginFragment_to_roleSelectionFragment"
+            app:destination="@id/roleSelectionFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/roleSelectionFragment"
+        android:name="com.djconnect.ui.auth.RoleSelectionFragment"
+        android:label="Select Role"
+        tools:layout="@layout/fragment_role_selection">
+        <action
+            android:id="@+id/action_roleSelection_to_djList"
+            app:destination="@id/djListFragment" />
+        <action
+            android:id="@+id/action_roleSelection_to_requestQueue"
+            app:destination="@id/requestQueueFragment" />
+    </fragment>
+
+    <!-- Clubber Flow -->
+    <fragment
+        android:id="@+id/djListFragment"
+        android:name="com.djconnect.ui.discover.DjListFragment"
+        android:label="DJs Near You"
+        tools:layout="@layout/fragment_dj_list">
+        <action
+            android:id="@+id/action_djList_to_djDetail"
+            app:destination="@id/djDetailFragment" />
+        <action
+            android:id="@+id/action_djList_to_clubMap"
+            app:destination="@id/clubMapFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/djDetailFragment"
+        android:name="com.djconnect.ui.discover.DjDetailFragment"
+        android:label="DJ Profile"
+        tools:layout="@layout/fragment_dj_detail" />
+
+    <fragment
+        android:id="@+id/clubMapFragment"
+        android:name="com.djconnect.ui.discover.ClubMapFragment"
+        android:label="Club Map"
+        tools:layout="@layout/fragment_club_map">
+        <action
+            android:id="@+id/action_clubMap_to_djList"
+            app:destination="@id/djListFragment" />
+    </fragment>
+
+    <!-- DJ Flow -->
+    <fragment
+        android:id="@+id/requestQueueFragment"
+        android:name="com.djconnect.ui.requests.RequestQueueFragment"
+        android:label="Song Requests"
+        tools:layout="@layout/fragment_request_queue">
+        <action
+            android:id="@+id/action_requestQueue_to_analytics"
+            app:destination="@id/analyticsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/analyticsFragment"
+        android:name="com.djconnect.ui.analytics.AnalyticsFragment"
+        android:label="My Stats"
+        tools:layout="@layout/fragment_analytics" />
+
+</navigation>

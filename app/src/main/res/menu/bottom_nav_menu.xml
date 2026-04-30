@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@id/djListFragment"
+        android:icon="@android:drawable/ic_menu_search"
+        android:title="@string/menu_discover" />
+    <item
+        android:id="@id/requestQueueFragment"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:title="@string/menu_requests" />
+    <item
+        android:id="@id/analyticsFragment"
+        android:icon="@android:drawable/ic_menu_manage"
+        android:title="@string/menu_profile" />
+</menu>
