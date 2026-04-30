@@ -1,3 +1,29 @@
 <resources>
     <string name="app_name">djconnect</string>
+    <string name="login_title">Login</string>
+    <string name="register_title">Register</string>
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Password</string>
+    <string name="login_button_text">Login</string>
+    <string name="register_button_text">Register</string>
+    <string name="dont_have_account">Don\'t have an account? Register</string>
+    <string name="already_have_account">Already have an account? Login</string>
+    <string name="logout_button_text">Logout</string>
+    <string name="hello_user">Hello User!</string>
+    <string name="default_web_client_id" translatable="false">33972870444-ub8ugk7r597ct37thbsf6maoup8mpj10.apps.googleusercontent.com</string>
+    <string name="menu_discover">Discover</string>
+    <string name="menu_requests">Requests</string>
+    <string name="menu_profile">Profile</string>
+    <string name="label_biography">Biography</string>
+    <string name="content_description_dj_photo">DJ Photo</string>
+    <string name="playing_at_format">Playing tonight at: %s</string>
+    <string name="not_playing_tonight">Not playing tonight</string>
+    <string name="btn_send_request">Send Request</string>
+    <string name="title_send_request">Send a Song Request</string>
+    <string name="hint_song_title">Song Title</string>
+    <string name="hint_artist_name">Artist Name</string>
+    <string name="hint_optional_message">Optional Message</string>
+    <string name="btn_accept">Accept</string>
+    <string name="btn_decline">Decline</string>
+    <string name="empty_request_queue">No pending requests at the moment.</string>
 </resources>
