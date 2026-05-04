@@ -13,15 +13,17 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 public class AnalyticsViewModel extends ViewModel {
 
     private final MutableLiveData<Map<String, Integer>> genreStatsLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Map<Integer, Integer>> requestsPerHourLiveData = new MutableLiveData<>();
     private DatabaseReference djRequestsRef;
     private ValueEventListener listener;
 
@@ -32,16 +34,28 @@ public class AnalyticsViewModel extends ViewModel {
         listener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                Map<String, Integer> stats = new HashMap<>();
+                Map<String, Integer> genreStats = new HashMap<>();
+                Map<Integer, Integer> hourlyStats = new TreeMap<>(); // Sorted by hour
+
                 for (DataSnapshot ds : snapshot.getChildren()) {
                     SongRequest request = ds.getValue(SongRequest.class);
-                    if (request != null && request.getGenre() != null) {
-                        String genre = request.getGenre();
-                        int votes = request.getVoteCount();
-                        stats.put(genre, stats.getOrDefault(genre, 0) + votes);
+                    if (request != null) {
+                        // Genre stats
+                        if (request.getGenre() != null) {
+                            String genre = request.getGenre();
+                            int votes = request.getVoteCount();
+                            genreStats.put(genre, genreStats.getOrDefault(genre, 0) + votes);
+                        }
+
+                        // Hourly stats
+                        Calendar cal = Calendar.getInstance();
+                        cal.setTimeInMillis(request.getTimestamp());
+                        int hour = cal.get(Calendar.HOUR_OF_DAY);
+                        hourlyStats.put(hour, hourlyStats.getOrDefault(hour, 0) + 1);
                     }
                 }
-                genreStatsLiveData.setValue(sortStats(stats));
+                genreStatsLiveData.setValue(sortStats(genreStats));
+                requestsPerHourLiveData.setValue(hourlyStats);
             }
 
             @Override
@@ -64,6 +78,10 @@ public class AnalyticsViewModel extends ViewModel {
 
     public LiveData<Map<String, Integer>> getGenreStats() {
         return genreStatsLiveData;
+    }
+
+    public LiveData<Map<Integer, Integer>> getRequestsPerHour() {
+        return requestsPerHourLiveData;
     }
 
     @Override

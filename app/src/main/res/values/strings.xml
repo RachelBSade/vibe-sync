@@ -26,4 +26,7 @@
     <string name="btn_accept">Accept</string>
     <string name="btn_decline">Decline</string>
     <string name="empty_request_queue">No pending requests at the moment.</string>
+    <string name="analytics_title">DJ Performance Analytics</string>
+    <string name="genre_breakdown">Genre Popularity (by Votes)</string>
+    <string name="requests_over_time">Song Requests per Hour</string>
 </resources>
