@@ -14,6 +14,7 @@ public class SongRequest {
     private String status; // PENDING, PLAYED, REJECTED
     private int voteCount;
     private String message;
+    private String genre;
 
     public SongRequest() {
         // Required for Firestore/Realtime DB
@@ -28,6 +29,11 @@ public class SongRequest {
         this.timestamp = timestamp;
         this.status = status;
     }
+
+    @PropertyName("genre")
+    public String getGenre() { return genre; }
+    @PropertyName("genre")
+    public void setGenre(String genre) { this.genre = genre; }
 
     @PropertyName("message")
     public String getMessage() { return message; }

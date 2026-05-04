@@ -1,6 +1,7 @@
 package com.djconnect.viewmodel;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -10,6 +11,8 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.MutableData;
+import com.google.firebase.database.Transaction;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
@@ -52,6 +55,29 @@ public class RequestViewModel extends ViewModel {
     public void updateRequestStatus(String djId, String requestId, String status) {
         FirebaseDatabase.getInstance().getReference("requests")
                 .child(djId).child(requestId).child("status").setValue(status);
+    }
+
+    public void voteRequest(String djId, String requestId) {
+        DatabaseReference voteRef = FirebaseDatabase.getInstance().getReference("requests")
+                .child(djId).child(requestId).child("vote_count");
+        
+        voteRef.runTransaction(new Transaction.Handler() {
+            @NonNull
+            @Override
+            public Transaction.Result doTransaction(@NonNull MutableData currentData) {
+                Integer count = currentData.getValue(Integer.class);
+                if (count == null) {
+                    currentData.setValue(1);
+                } else {
+                    currentData.setValue(count + 1);
+                }
+                return Transaction.success(currentData);
+            }
+
+            @Override
+            public void onComplete(@Nullable DatabaseError error, boolean committed, @Nullable DataSnapshot currentData) {
+            }
+        });
     }
 
     @Override

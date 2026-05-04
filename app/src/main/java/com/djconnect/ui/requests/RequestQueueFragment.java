@@ -43,7 +43,7 @@ public class RequestQueueFragment extends Fragment {
 
         currentDjId = FirebaseAuth.getInstance().getUid();
 
-        adapter = new RequestAdapter(new RequestAdapter.OnRequestActionListener() {
+        adapter = new RequestAdapter(true, new RequestAdapter.OnRequestActionListener() {
             @Override
             public void onAccept(SongRequest request) {
                 viewModel.updateRequestStatus(currentDjId, request.getRequestId(), "ACCEPTED");
@@ -52,6 +52,11 @@ public class RequestQueueFragment extends Fragment {
             @Override
             public void onDecline(SongRequest request) {
                 viewModel.updateRequestStatus(currentDjId, request.getRequestId(), "DECLINED");
+            }
+
+            @Override
+            public void onVote(SongRequest request) {
+                // Not used in DJ view
             }
         });
 

@@ -5,6 +5,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,14 +21,17 @@ import java.util.List;
 public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.RequestViewHolder> {
 
     private List<SongRequest> requests = new ArrayList<>();
-    private OnRequestActionListener listener;
+    private final OnRequestActionListener listener;
+    private final boolean isDjView;
 
     public interface OnRequestActionListener {
         void onAccept(SongRequest request);
         void onDecline(SongRequest request);
+        void onVote(SongRequest request);
     }
 
-    public RequestAdapter(OnRequestActionListener listener) {
+    public RequestAdapter(boolean isDjView, OnRequestActionListener listener) {
+        this.isDjView = isDjView;
         this.listener = listener;
     }
 
@@ -53,8 +58,10 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.RequestV
     }
 
     class RequestViewHolder extends RecyclerView.ViewHolder {
-        private final TextView tvTitle, tvArtist, tvStatus, tvTime;
+        private final TextView tvTitle, tvArtist, tvStatus, tvTime, tvVoteCount;
         private final Button btnAccept, btnDecline;
+        private final ImageButton btnVote;
+        private final LinearLayout llActions, llVote;
 
         public RequestViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -62,29 +69,43 @@ public class RequestAdapter extends RecyclerView.Adapter<RequestAdapter.RequestV
             tvArtist = itemView.findViewById(R.id.tvReqArtist);
             tvStatus = itemView.findViewById(R.id.tvReqStatus);
             tvTime = itemView.findViewById(R.id.tvReqTime);
+            tvVoteCount = itemView.findViewById(R.id.tvVoteCount);
             btnAccept = itemView.findViewById(R.id.btnAccept);
             btnDecline = itemView.findViewById(R.id.btnDecline);
+            btnVote = itemView.findViewById(R.id.btnVote);
+            llActions = itemView.findViewById(R.id.llActions);
+            llVote = itemView.findViewById(R.id.llVote);
         }
 
         public void bind(SongRequest request) {
             tvTitle.setText(request.getSongTitle());
             tvArtist.setText(request.getArtistName());
             tvStatus.setText(request.getStatus());
+            tvVoteCount.setText(String.valueOf(request.getVoteCount()));
             
             CharSequence timeAgo = DateUtils.getRelativeTimeSpanString(request.getTimestamp(), 
                     System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);
             tvTime.setText(timeAgo);
 
-            if ("PENDING".equals(request.getStatus())) {
-                btnAccept.setVisibility(View.VISIBLE);
-                btnDecline.setVisibility(View.VISIBLE);
+            if (isDjView) {
+                llActions.setVisibility(View.VISIBLE);
+                llVote.setVisibility(View.GONE);
+                if ("PENDING".equals(request.getStatus())) {
+                    btnAccept.setVisibility(View.VISIBLE);
+                    btnDecline.setVisibility(View.VISIBLE);
+                } else {
+                    btnAccept.setVisibility(View.GONE);
+                    btnDecline.setVisibility(View.GONE);
+                }
             } else {
-                btnAccept.setVisibility(View.GONE);
-                btnDecline.setVisibility(View.GONE);
+                llActions.setVisibility(View.GONE);
+                llVote.setVisibility(View.VISIBLE);
+                btnVote.setEnabled("PENDING".equals(request.getStatus()));
             }
 
             btnAccept.setOnClickListener(v -> listener.onAccept(request));
             btnDecline.setOnClickListener(v -> listener.onDecline(request));
+            btnVote.setOnClickListener(v -> listener.onVote(request));
         }
     }
 }

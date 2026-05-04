@@ -5,6 +5,8 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.Toast;
 
@@ -19,15 +21,20 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
+import java.util.ArrayList;
+
 public class SendRequestFragment extends BottomSheetDialogFragment {
 
     private String djId;
+    private ArrayList<String> genres;
     private TextInputEditText etSongTitle, etArtistName, etMessage;
+    private AutoCompleteTextView actvGenre;
 
-    public static SendRequestFragment newInstance(String djId) {
+    public static SendRequestFragment newInstance(String djId, ArrayList<String> genres) {
         SendRequestFragment fragment = new SendRequestFragment();
         Bundle args = new Bundle();
         args.putString("dj_id", djId);
+        args.putStringArrayList("genres", genres);
         fragment.setArguments(args);
         return fragment;
     }
@@ -37,6 +44,7 @@ public class SendRequestFragment extends BottomSheetDialogFragment {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
             djId = getArguments().getString("dj_id");
+            genres = getArguments().getStringArrayList("genres");
         }
     }
 
@@ -48,7 +56,14 @@ public class SendRequestFragment extends BottomSheetDialogFragment {
         etSongTitle = view.findViewById(R.id.etSongTitle);
         etArtistName = view.findViewById(R.id.etArtistName);
         etMessage = view.findViewById(R.id.etMessage);
+        actvGenre = view.findViewById(R.id.actvGenre);
         Button btnSubmit = view.findViewById(R.id.btnSubmitRequest);
+
+        if (genres != null) {
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), 
+                    android.R.layout.simple_dropdown_item_1line, genres);
+            actvGenre.setAdapter(adapter);
+        }
 
         btnSubmit.setOnClickListener(v -> submitRequest());
 
@@ -58,10 +73,11 @@ public class SendRequestFragment extends BottomSheetDialogFragment {
     private void submitRequest() {
         String title = etSongTitle.getText().toString().trim();
         String artist = etArtistName.getText().toString().trim();
+        String genre = actvGenre.getText().toString().trim();
         String message = etMessage.getText().toString().trim();
 
-        if (TextUtils.isEmpty(title) || TextUtils.isEmpty(artist)) {
-            Toast.makeText(getContext(), "Please enter song title and artist", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(title) || TextUtils.isEmpty(artist) || TextUtils.isEmpty(genre)) {
+            Toast.makeText(getContext(), "Please fill all required fields", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -72,6 +88,7 @@ public class SendRequestFragment extends BottomSheetDialogFragment {
         String requestId = ref.getKey();
 
         SongRequest request = new SongRequest(requestId, userId, djId, title, artist, System.currentTimeMillis(), "PENDING");
+        request.setGenre(genre);
         if (!TextUtils.isEmpty(message)) {
             request.setMessage(message);
         }
