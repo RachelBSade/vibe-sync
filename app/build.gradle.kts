@@ -1,15 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.gms.google.services)
 }
 
+val localProperties = Properties().apply {
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val mapsApiKey: String = localProperties.getProperty("MAPS_API_KEY") ?: ""
+
 android {
     namespace = "com.djconnect"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.djconnect"
@@ -19,6 +26,16 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // For use in Java/Kotlin code
+        buildConfigField("String", "MAPS_KEY", "\"$mapsApiKey\"")
+        
+        // For use in AndroidManifest.xml
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
