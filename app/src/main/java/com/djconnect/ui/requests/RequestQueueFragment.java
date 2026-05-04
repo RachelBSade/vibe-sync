@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,9 +15,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.djconnect.R;
+import com.djconnect.model.Club;
 import com.djconnect.model.SongRequest;
 import com.djconnect.viewmodel.RequestViewModel;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class RequestQueueFragment extends Fragment {
 
@@ -24,6 +30,7 @@ public class RequestQueueFragment extends Fragment {
     private RequestViewModel viewModel;
     private TextView tvEmpty;
     private String currentDjId;
+    private List<Club> clubList = new ArrayList<>();
 
     @Nullable
     @Override
@@ -49,7 +56,50 @@ public class RequestQueueFragment extends Fragment {
         });
 
         recyclerView.setAdapter(adapter);
+
+        view.findViewById(R.id.btnCheckIn).setOnClickListener(v -> showClubSelectionDialog());
+        fetchClubs();
+
         return view;
+    }
+
+    private void fetchClubs() {
+        FirebaseFirestore.getInstance().collection("clubs").get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    clubList.clear();
+                    for (com.google.firebase.firestore.QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                        clubList.add(doc.toObject(Club.class));
+                    }
+                });
+    }
+
+    private void showClubSelectionDialog() {
+        if (clubList.isEmpty()) {
+            Toast.makeText(getContext(), "No clubs available", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String[] clubNames = new String[clubList.size()];
+        for (int i = 0; i < clubList.size(); i++) {
+            clubNames[i] = clubList.get(i).getName();
+        }
+
+        new android.app.AlertDialog.Builder(getContext())
+                .setTitle("Select a Club to Check In")
+                .setItems(clubNames, (dialog, which) -> {
+                    Club selectedClub = clubList.get(which);
+                    checkInToClub(selectedClub);
+                })
+                .show();
+    }
+
+    private void checkInToClub(Club club) {
+        if (currentDjId == null) return;
+        
+        FirebaseFirestore.getInstance().collection("djs").document(currentDjId)
+                .update("current_club_id", club.getClubId(), "is_live", true)
+                .addOnSuccessListener(aVoid -> Toast.makeText(getContext(), "Checked in to " + club.getName(), Toast.LENGTH_SHORT).show())
+                .addOnFailureListener(e -> Toast.makeText(getContext(), "Check-in failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
 
     @Override

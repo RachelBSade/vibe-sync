@@ -1,6 +1,7 @@
 package com.djconnect.viewmodel;
 
 import android.app.Application;
+import android.location.Location;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -23,5 +24,9 @@ public class DjViewModel extends AndroidViewModel {
 
     public LiveData<List<Dj>> getDjs() {
         return djs;
+    }
+
+    public LiveData<List<Dj>> getDjsSortedByDistance(Location location) {
+        return repository.getDjsSortedByDistance(location);
     }
 }

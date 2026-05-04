@@ -15,10 +15,14 @@ public class Dj implements Serializable {
     private boolean isLive;
     private String currentClubId;
     private String profileImageUrl;
+    private float distance;
 
     public Dj() {
         // Required for Firestore
     }
+
+    public float getDistance() { return distance; }
+    public void setDistance(float distance) { this.distance = distance; }
 
     @PropertyName("dj_id")
     public String getDjId() { return djId; }
