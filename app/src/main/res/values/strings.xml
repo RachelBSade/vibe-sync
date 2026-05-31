@@ -26,6 +26,11 @@
     <string name="btn_accept">Accept</string>
     <string name="btn_decline">Decline</string>
     <string name="empty_request_queue">No pending requests at the moment.</string>
+    <string name="no_djs_found">No DJs found nearby</string>
+    <string name="no_requests_yet">No song requests yet</string>
+    <string name="no_connection_msg">No connection. Some features may be unavailable.</string>
+    <string name="back_online">Back online</string>
+    <string name="no_items_found">No items found</string>
     <string name="analytics_title">DJ Performance Analytics</string>
     <string name="genre_breakdown">Genre Popularity (by Votes)</string>
     <string name="requests_over_time">Song Requests per Hour</string>

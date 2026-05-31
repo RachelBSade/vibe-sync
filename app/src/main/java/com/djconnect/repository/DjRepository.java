@@ -26,18 +26,22 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class DjRepository {
-    private final FirebaseFirestore db;
     private final CollectionReference djsRef;
     private final CollectionReference clubsRef;
     private final DjDao djDao;
     private final ExecutorService executorService;
 
     public DjRepository(Context context) {
-        db = FirebaseFirestore.getInstance();
-        djsRef = db.collection("djs");
-        clubsRef = db.collection("clubs");
-        djDao = AppDatabase.getDatabase(context).djDao();
-        executorService = Executors.newFixedThreadPool(4);
+        this(FirebaseFirestore.getInstance(),
+             AppDatabase.getDatabase(context).djDao(),
+             Executors.newFixedThreadPool(4));
+    }
+
+    public DjRepository(FirebaseFirestore db, DjDao djDao, ExecutorService executorService) {
+        this.djsRef = db.collection("djs");
+        this.clubsRef = db.collection("clubs");
+        this.djDao = djDao;
+        this.executorService = executorService;
     }
 
     public LiveData<List<Dj>> getAllDjs() {

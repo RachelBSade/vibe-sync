@@ -21,16 +21,19 @@ import java.util.List;
 public class RequestViewModel extends ViewModel {
 
     private final MutableLiveData<List<SongRequest>> requestsLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
     private DatabaseReference djRequestsRef;
     private ValueEventListener listener;
 
     public void init(String djId) {
         if (djRequestsRef != null) return;
         
+        isLoading.setValue(true);
         djRequestsRef = FirebaseDatabase.getInstance().getReference("requests").child(djId);
         listener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                isLoading.setValue(false);
                 List<SongRequest> list = new ArrayList<>();
                 for (DataSnapshot ds : snapshot.getChildren()) {
                     SongRequest request = ds.getValue(SongRequest.class);
@@ -43,6 +46,7 @@ public class RequestViewModel extends ViewModel {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
+                isLoading.setValue(false);
             }
         };
         djRequestsRef.addValueEventListener(listener);
@@ -50,6 +54,10 @@ public class RequestViewModel extends ViewModel {
 
     public LiveData<List<SongRequest>> getRequests() {
         return requestsLiveData;
+    }
+
+    public LiveData<Boolean> getIsLoading() {
+        return isLoading;
     }
 
     public void updateRequestStatus(String djId, String requestId, String status) {

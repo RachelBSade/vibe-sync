@@ -25,11 +25,17 @@ import com.google.android.gms.location.LocationServices;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.view.ViewStub;
+import android.widget.TextView;
+
+import java.util.List;
 
 public class DjListFragment extends Fragment {
 
     private DjAdapter adapter;
     private ProgressBar progressBar;
+    private ViewStub vsEmptyState;
+    private View inflatedEmptyState;
     private DjViewModel viewModel;
     private FusedLocationProviderClient fusedLocationClient;
     private ActivityResultLauncher<String> requestPermissionLauncher;
@@ -56,6 +62,7 @@ public class DjListFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_dj_list, container, false);
 
         progressBar = view.findViewById(R.id.progressBar);
+        vsEmptyState = view.findViewById(R.id.vsEmptyState);
         RecyclerView recyclerView = view.findViewById(R.id.rvDjs);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         
@@ -75,7 +82,27 @@ public class DjListFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(DjViewModel.class);
+        
+        viewModel.getIsLoading().observe(getViewLifecycleOwner(), isLoading -> 
+            progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE)
+        );
+
         checkLocationPermission();
+    }
+
+    private void updateEmptyState(List<Dj> djs) {
+        if (djs == null || djs.isEmpty()) {
+            if (inflatedEmptyState == null) {
+                inflatedEmptyState = vsEmptyState.inflate();
+                TextView tvMessage = inflatedEmptyState.findViewById(R.id.tvEmptyMessage);
+                tvMessage.setText(R.string.no_djs_found);
+            }
+            inflatedEmptyState.setVisibility(View.VISIBLE);
+        } else {
+            if (inflatedEmptyState != null) {
+                inflatedEmptyState.setVisibility(View.GONE);
+            }
+        }
     }
 
     private void checkLocationPermission() {
@@ -88,13 +115,14 @@ public class DjListFragment extends Fragment {
     }
 
     private void fetchDjsWithLocation() {
-        progressBar.setVisibility(View.VISIBLE);
+        viewModel.setLoading(true);
         try {
             fusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
                 if (location != null) {
                     viewModel.getDjsSortedByDistance(location).observe(getViewLifecycleOwner(), djs -> {
-                        progressBar.setVisibility(View.GONE);
-                        if (djs != null) adapter.setDjs(djs);
+                        viewModel.setLoading(false);
+                        adapter.setDjs(djs);
+                        updateEmptyState(djs);
                     });
                 } else {
                     fetchDjsWithoutLocation();
@@ -106,10 +134,11 @@ public class DjListFragment extends Fragment {
     }
 
     private void fetchDjsWithoutLocation() {
-        progressBar.setVisibility(View.VISIBLE);
+        viewModel.setLoading(true);
         viewModel.getDjs().observe(getViewLifecycleOwner(), djs -> {
-            progressBar.setVisibility(View.GONE);
-            if (djs != null) adapter.setDjs(djs);
+            viewModel.setLoading(false);
+            adapter.setDjs(djs);
+            updateEmptyState(djs);
         });
     }
 }

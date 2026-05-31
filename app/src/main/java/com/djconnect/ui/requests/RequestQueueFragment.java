@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewStub;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,7 +30,9 @@ public class RequestQueueFragment extends Fragment {
 
     private RequestAdapter adapter;
     private RequestViewModel viewModel;
-    private TextView tvEmpty;
+    private ViewStub vsEmptyState;
+    private View inflatedEmptyState;
+    private ProgressBar progressBar;
     private String currentDjId;
     private List<Club> clubList = new ArrayList<>();
 
@@ -37,7 +41,8 @@ public class RequestQueueFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_request_queue, container, false);
 
-        tvEmpty = view.findViewById(R.id.tvEmptyQueue);
+        vsEmptyState = view.findViewById(R.id.vsEmptyState);
+        progressBar = view.findViewById(R.id.progressBar);
         RecyclerView recyclerView = view.findViewById(R.id.rvRequests);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
@@ -112,17 +117,32 @@ public class RequestQueueFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         viewModel = new ViewModelProvider(this).get(RequestViewModel.class);
+        
+        viewModel.getIsLoading().observe(getViewLifecycleOwner(), isLoading -> 
+            progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE)
+        );
+
         if (currentDjId != null) {
             viewModel.init(currentDjId);
             viewModel.getRequests().observe(getViewLifecycleOwner(), requests -> {
-                if (requests == null || requests.isEmpty()) {
-                    tvEmpty.setVisibility(View.VISIBLE);
-                    adapter.setRequests(new java.util.ArrayList<>());
-                } else {
-                    tvEmpty.setVisibility(View.GONE);
-                    adapter.setRequests(requests);
-                }
+                adapter.setRequests(requests != null ? requests : new ArrayList<>());
+                updateEmptyState(requests);
             });
+        }
+    }
+
+    private void updateEmptyState(List<SongRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            if (inflatedEmptyState == null) {
+                inflatedEmptyState = vsEmptyState.inflate();
+                TextView tvMessage = inflatedEmptyState.findViewById(R.id.tvEmptyMessage);
+                tvMessage.setText(R.string.no_requests_yet);
+            }
+            inflatedEmptyState.setVisibility(View.VISIBLE);
+        } else {
+            if (inflatedEmptyState != null) {
+                inflatedEmptyState.setVisibility(View.GONE);
+            }
         }
     }
 }
