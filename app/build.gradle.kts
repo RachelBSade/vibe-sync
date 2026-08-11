@@ -69,6 +69,10 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.espresso.contrib)
     androidTestImplementation(libs.ext.junit)
+    // GrantPermissionRule (location) + ActivityScenario support for UI journeys
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core:1.6.1")
 
     // Architecture & Navigation
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.7.0")

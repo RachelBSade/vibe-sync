@@ -2,6 +2,11 @@
 
 VibeSync is a modern Android application designed to bridge the gap between DJs, Club Owners, and Partygoers. It allows users to discover local DJs, see where they are playing in real-time, and request songs directly from their smartphones.
 
+## 📚 Documentation
+
+*   [Project Overview](PROJECT_OVERVIEW.md) — architecture and file-by-file guide
+*   [Testing](TESTING.md) — automated UI test suite and how to run it
+
 ## 🚀 Features
 
 ### For Partygoers
@@ -51,14 +56,16 @@ VibeSync is a modern Android application designed to bridge the gap between DJs,
 ## 🧪 Testing
 
 The project includes:
-*   **Unit Tests:** Testing repository logic and data mapping with Mockito.
-*   **UI Tests:** Espresso tests for Authentication and Request flows.
+*   **Unit Tests:** Repository logic and data mapping, tested with Mockito on the JVM.
+*   **UI Tests:** Espresso end-to-end journeys for both personas — a DJ (login → live request queue → accept a request → analytics) and a clubber (login → DJ discovery → profile → send a song request) — plus authentication and validation coverage.
 
 Run tests using:
 ```bash
 ./gradlew test
 ./gradlew connectedAndroidTest
 ```
+
+The UI suite provisions its own test accounts and seed data, and can also be run on a real device in Firebase Test Lab. See [TESTING.md](TESTING.md) for details.
 
 ---
 *Created as part of the Computer Science Degree project.*

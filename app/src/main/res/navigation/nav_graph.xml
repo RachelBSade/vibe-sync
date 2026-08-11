@@ -11,12 +11,33 @@
         android:name="com.djconnect.ui.auth.LoginFragment"
         android:label="Login"
         tools:layout="@layout/fragment_login">
+
+        <!-- New user (no role yet): auth flow stays until role is chosen -->
         <action
             android:id="@+id/action_loginFragment_to_roleSelectionFragment"
-            app:destination="@id/roleSelectionFragment" />
+            app:destination="@id/roleSelectionFragment"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
+
         <action
             android:id="@+id/action_loginFragment_to_registerFragment"
             app:destination="@id/registerFragment" />
+
+        <!-- Returning users are routed straight to their role's home screen;
+             login is popped so 'back' exits the app instead of returning
+             to the login form. -->
+        <action
+            android:id="@+id/action_loginFragment_to_djList"
+            app:destination="@id/djListFragment"
+            app:launchSingleTop="true"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_loginFragment_to_requestQueue"
+            app:destination="@id/requestQueueFragment"
+            app:launchSingleTop="true"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment
@@ -24,9 +45,13 @@
         android:name="com.djconnect.ui.auth.RegisterFragment"
         android:label="Register"
         tools:layout="@layout/fragment_register">
+        <!-- Pops register AND login: a freshly created account should not be
+             able to navigate back into the auth forms. -->
         <action
             android:id="@+id/action_registerFragment_to_roleSelectionFragment"
-            app:destination="@id/roleSelectionFragment" />
+            app:destination="@id/roleSelectionFragment"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment
@@ -36,10 +61,14 @@
         tools:layout="@layout/fragment_role_selection">
         <action
             android:id="@+id/action_roleSelection_to_djList"
-            app:destination="@id/djListFragment" />
+            app:destination="@id/djListFragment"
+            app:popUpTo="@id/roleSelectionFragment"
+            app:popUpToInclusive="true" />
         <action
             android:id="@+id/action_roleSelection_to_requestQueue"
-            app:destination="@id/requestQueueFragment" />
+            app:destination="@id/requestQueueFragment"
+            app:popUpTo="@id/roleSelectionFragment"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <!-- Clubber Flow -->

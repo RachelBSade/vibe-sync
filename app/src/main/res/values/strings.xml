@@ -10,7 +10,6 @@
     <string name="already_have_account">Already have an account? Login</string>
     <string name="logout_button_text">Logout</string>
     <string name="hello_user">Hello User!</string>
-    <string name="default_web_client_id" translatable="false">33972870444-ub8ugk7r597ct37thbsf6maoup8mpj10.apps.googleusercontent.com</string>
     <string name="menu_discover">Discover</string>
     <string name="menu_requests">Requests</string>
     <string name="menu_profile">Profile</string>
@@ -32,6 +31,32 @@
     <string name="back_online">Back online</string>
     <string name="no_items_found">No items found</string>
     <string name="analytics_title">DJ Performance Analytics</string>
+    <string name="error_email_required">Email is required</string>
+    <string name="error_email_invalid">Enter a valid email address</string>
+    <string name="error_password_required">Password is required</string>
+    <string name="error_password_short">Password must be at least 6 characters</string>
+    <string name="error_google_sign_in">Google Sign-In failed. Please try again.</string>
+    <string name="app_display_name" translatable="false">VibeSync</string>
+    <string name="login_subtitle">Feel the crowd. Drop the beat.</string>
+    <string name="register_subtitle">Join the party in seconds</string>
+    <string name="create_account_title">Create account</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="or_continue_with">or continue with</string>
+    <string name="confirm_password_hint">Confirm password</string>
+    <string name="password_helper">At least 6 characters</string>
+    <string name="error_password_mismatch">Passwords do not match</string>
+    <string name="error_enter_email_first">Enter your email above first, then tap \"Forgot password?\"</string>
+    <string name="error_no_google_account">No Google account on this device. Add one in Settings, or sign in with email.</string>
+    <string name="error_google_config">Google Sign-In is not configured for this build (SHA-1 / google-services.json). Use email for now.</string>
+    <string name="choose_role_title">Who are you?</string>
+    <string name="choose_role_subtitle">Pick how you\'ll use VibeSync tonight</string>
+    <string name="role_partygoer_title">Partygoer</string>
+    <string name="role_partygoer_desc">Discover DJs and clubs, request songs, and vote on the vibe.</string>
+    <string name="role_dj_title">DJ</string>
+    <string name="role_dj_desc">Run your live request queue and read the crowd in real time.</string>
+    <string name="role_club_title">Club Owner</string>
+    <string name="role_club_desc">Register your club and manage hosted events.</string>
+    <string name="cd_app_logo">VibeSync logo</string>
     <string name="genre_breakdown">Genre Popularity (by Votes)</string>
     <string name="requests_over_time">Song Requests per Hour</string>
 </resources>
